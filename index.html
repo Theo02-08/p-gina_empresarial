@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoOffice — Energia Inteligente</title>
+  <meta name="description" content="EcoOffice: automação e monitoramento de energia para empresas. Reduza custos, emissões de CO₂ e modernize sua gestão energética com IoT e análise em tempo real."/>
+  <meta name="theme-color" content="#12a150"/>
+  <style>
+    /* ====== Design System (claro/escuro via CSS vars) ====== */
+    :root{--bg:#fafff8; --surface:#ffffff; --text:#0a360e; --muted:#1d5520; --accent:#18a84d; --accent-2:#0c803a; --line:#c7f3c7; --chip:#efffee; --shadow:0 8px 26px rgba(0,0,0,.06);}
+    @media (prefers-color-scheme: dark){
+      :root{--bg:#071309; --surface:#0c1b10; --text:#e9ffea; --muted:#b7f5c0; --accent:#18c46b; --accent-2:#14a659; --line:#123419; --chip:#0e2a16}
+    }
+    .dark{--bg:#031007; --surface:#07150c; --text:#eaffea; --muted:#b6f2bf; --accent:#18c46b; --accent-2:#14a659; --line:#0f2b17; --chip:#0d2414}
+
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--text);}
+    a{color:inherit}
+    .container{width:min(1200px,92%); margin:auto}
+
+    /* ====== Header ====== */
+    header{position:sticky; top:0; z-index:50; backdrop-filter:saturate(140%) blur(10px); background:color-mix(in lab, var(--surface) 80%, transparent); border-bottom:1px solid var(--line)}
+    .nav{display:flex; align-items:center; justify-content:space-between; padding:14px 0}
+    .brand{display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.2px}
+    .logo{width:34px; height:34px; border-radius:10px; background: radial-gradient(60% 80% at 50% 0%, #7fffb4, #12a150); box-shadow: inset 0 0 14px rgba(255,255,255,.35)}
+    .menu{display:flex; gap:22px; align-items:center}
+    .menu a{font-weight:600; text-decoration:none; opacity:.9}
+    .menu a:hover{opacity:1}
+    .btn{display:inline-flex; align-items:center; gap:10px; padding:12px 18px; border-radius:12px; background:var(--accent); color:#fff; font-weight:700; text-decoration:none; box-shadow:var(--shadow); border:0}
+    .btn:hover{filter:brightness(.95)}
+    .btn.ghost{background:transparent; color:var(--accent); outline:1px solid var(--accent);}
+    .chip{display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px; background:var(--chip); color:var(--muted); border:1px solid var(--line); font-weight:700; font-size:.85rem}
+
+    /* ====== Hero ====== */
+    .hero{padding:92px 0 36px; background:linear-gradient(180deg, color-mix(in lab, var(--chip) 45%, transparent), transparent)}
+    .hero-grid{display:grid; grid-template-columns:1.2fr .8fr; gap:40px; align-items:center}
+    .hero h1{font-size:clamp(2rem, 2.8rem, 3.2rem); line-height:1.08; margin:.2rem 0 1rem}
+    .hero p{font-size:1.15rem; color:var(--muted)}
+    .hero-cta{display:flex; gap:12px; margin:22px 0 8px; flex-wrap:wrap}
+    .kpis{margin-top:28px; display:grid; grid-template-columns:repeat(3, 1fr); gap:16px}
+    .kpi{padding:14px; background:var(--surface); border:1px solid var(--line); border-radius:14px; text-align:center}
+    .kpi b{font-size:1.4rem}
+    .phone{height:min(520px, 68vh); border-radius:28px; border:1px solid var(--line); background:var(--surface); box-shadow:var(--shadow); padding:14px; display:grid; grid-template-rows:auto 1fr}
+    .screen{border-radius:16px; border:1px dashed var(--line); padding:12px; display:grid; gap:10px}
+    .row{display:flex; gap:10px}
+    .pill{flex:1; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--chip); text-align:center; font-weight:700}
+
+    /* ====== Sections ====== */
+    section{padding:68px 0; border-top:1px solid var(--line)}
+    h2.title{font-size:1.9rem; text-align:center; margin:0 0 10px}
+    p.lead{text-align:center; color:var(--muted); max-width:820px; margin:0 auto 24px}
+
+    /* Cards grid */
+    .grid{display:grid; gap:18px}
+    .grid.cols-3{grid-template-columns:repeat(3, 1fr)}
+    .card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:var(--shadow)}
+    .card h3{margin:.2rem 0 .6rem}
+
+    /* Timeline */
+    .timeline{display:grid; gap:14px; margin-top:14px}
+    .step{display:grid; grid-template-columns:56px 1fr; gap:12px; align-items:start}
+    .step .badge{width:56px; height:56px; display:grid; place-items:center; border-radius:14px; background:var(--chip); border:1px solid var(--line); font-weight:800}
+
+    /* Dashboard demo */
+    .dashboard{display:grid; gap:18px; grid-template-columns:1.2fr .8fr}
+    .canvas-box{padding:14px; border:1px solid var(--line); border-radius:16px; background:var(--surface)}
+    canvas{width:100%; height:280px; display:block}
+    .relays{display:grid; grid-template-columns:repeat(3, 1fr); gap:12px}
+    .toggle{padding:12px; border-radius:12px; border:1px solid var(--line); background:var(--chip); display:flex; justify-content:space-between; align-items:center}
+    .toggle input{accent-color:var(--accent)}
+    .legend{display:flex; gap:10px; flex-wrap:wrap; font-size:.9rem; color:var(--muted)}
+
+    /* Plans */
+    .plans{display:grid; gap:18px; grid-template-columns:repeat(3, 1fr)}
+    .price{font-weight:900; font-size:1.6rem}
+    .included{margin:10px 0 0; color:var(--muted)}
+
+    /* FAQ */
+    details{border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:var(--surface)}
+    details+details{margin-top:10px}
+
+    /* Footer */
+    footer{padding:28px 0; border-top:1px solid var(--line); color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width:950px){ .hero-grid{grid-template-columns:1fr} .dashboard{grid-template-columns:1fr} .plans,.grid.cols-3{grid-template-columns:1fr} .kpis{grid-template-columns:1fr 1fr 1fr} }
+    @media (max-width:640px){ .kpis{grid-template-columns:1fr 1fr} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand"><div class="logo" aria-hidden="true"></div> <span>EcoOffice</span></div>
+      <nav class="menu" aria-label="Principal">
+        <a href="#tecnologia">Tecnologia</a>
+        <a href="#como-funciona">Como Funciona</a>
+        <a href="#demo">Demo</a>
+        <a href="#planos">Planos</a>
+        <a href="#contato" class="btn">Fale Conosco</a>
+        <button id="mode" class="btn ghost" aria-label="Alternar tema">🌙</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ====== HERO ====== -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="chip">IoT • Eficiência • Sustentabilidade</span>
+        <h1>Energia inteligente para empresas que pensam no planeta</h1>
+        <p>O EcoOffice monitora e automatiza o uso de energia em tempo real. Menos desperdício, mais economia — com dados claros para decisões melhores.</p>
+        <div class="hero-cta">
+          <a href="#demo" class="btn">Ver Demo</a>
+          <a href="#impacto" class="btn ghost">Impacto Ambiental</a>
+        </div>
+        <div class="kpis" aria-label="Indicadores">
+          <div class="kpi"><div>kWh economizados</div><b id="kwh">0</b></div>
+          <div class="kpi"><div>CO₂ evitado (kg)</div><b id="co2">0</b></div>
+          <div class="kpi"><div>Dispositivos conectados</div><b id="devices">6</b></div>
+        </div>
+      </div>
+      <div class="phone" aria-label="Mockup do app">
+        <div class="row" style="gap:8px">
+          <div class="pill">Status • Online</div>
+          <div class="pill">Segurança • Criptografado</div>
+        </div>
+        <div class="screen">
+          <div class="row">
+            <div class="pill">Relé 1</div>
+            <div class="pill">Relé 2</div>
+            <div class="pill">Relé 3</div>
+          </div>
+          <div class="row">
+            <div class="pill">Corrente • ZMCT103C</div>
+            <div class="pill">ESP32 • WebSocket</div>
+          </div>
+          <div class="row">
+            <div class="pill">Painel • kWh • W</div>
+            <div class="pill">Alertas • Picos</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== TECNOLOGIA ====== -->
+  <section id="tecnologia">
+    <div class="container">
+      <h2 class="title">Tecnologia EcoOffice</h2>
+      <p class="lead">Hardware + software trabalhando juntos: <b>ESP32</b>, relés inteligentes (HIGH/LOW), sensores <b>ZMCT103C</b> e um painel web em tempo real via <b>WebSocket</b>.</p>
+      <div class="grid cols-3" style="margin-top:16px">
+        <div class="card"><h3>Monitoramento em Tempo Real</h3><p>Leitura de Irms, Vrms e Potência (W). Quando o relé está OFF, consumo zero — simples e transparente.</p></div>
+        <div class="card"><h3>Automação Inteligente</h3><p>Regras por horário, presença e meta de consumo. Evite desperdícios durante madrugadas e fins de semana.</p></div>
+        <div class="card"><h3>Segurança Primeiro</h3><p>Estados salvos localmente (NVS), reconexões automáticas e janelas de boot seguro para estabilidade.</p></div>
+        <div class="card"><h3>API & WebSocket</h3><p>Comandos como <code>GET_STATUS</code>, <code>TOGGLE_RELAY</code>, <code>SAVE_STATES</code> e <code>LOAD_STATES</code> para integração.</p></div>
+        <div class="card"><h3>Relatórios & Alertas</h3><p>Identifique picos, quedas, e padrões. Geração rápida de relatórios para auditorias e ESG.</p></div>
+        <div class="card"><h3>Escalável</h3><p>De uma sala a um prédio inteiro. Comece com 6 relés e expanda conforme precisar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== COMO FUNCIONA ====== -->
+  <section id="como-funciona">
+    <div class="container">
+      <h2 class="title">Como Funciona</h2>
+      <p class="lead">Instalação rápida, insights imediatos e resultados mensuráveis.</p>
+      <div class="timeline">
+        <div class="step"><div class="badge">1</div><div><b>Mapeamento</b><br/><span class="muted">Identificamos circuitos, cargas e metas de redução (kWh & CO₂).</span></div></div>
+        <div class="step"><div class="badge">2</div><div><b>Instalação</b><br/><span class="muted">ESP32, relés e ZMCT103C nos pontos-chave. Sem obras grandes.</span></div></div>
+        <div class="step"><div class="badge">3</div><div><b>Configuração</b><br/><span class="muted">Dashboard, alertas e regras de automação alinhados ao seu uso real.</span></div></div>
+        <div class="step"><div class="badge">4</div><div><b>Medição & Otimização</b><br/><span class="muted">Acompanhamos indicadores, sugerimos ajustes e comprovamos economia.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== DEMO (Painel interativo) ====== -->
+  <section id="demo">
+    <div class="container">
+      <h2 class="title">Demo — Painel em Tempo Real</h2>
+      <p class="lead">Simulação de 3 relés e consumo agregado. Ative/desative para ver o impacto no gráfico e nos indicadores.</p>
+
+      <div class="dashboard">
+        <div class="canvas-box">
+          <canvas id="chart" aria-label="Gráfico de potência"></canvas>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="card">
+          <h3>Relés</h3>
+          <div class="relays" style="margin:10px 0 16px">
+            <label class="toggle">Relé 1 (LED) <input type="checkbox" data-relay="0" checked></label>
+            <label class="toggle">Relé 2 (Incandesc.) <input type="checkbox" data-relay="1"></label>
+            <label class="toggle">Relé 3 (Ar-cond.) <input type="checkbox" data-relay="2"></label>
+          </div>
+          <div class="grid" style="grid-template-columns:1fr 1fr; gap:12px">
+            <div class="kpi"><div>Potência total (W)</div><b id="w">0</b></div>
+            <div class="kpi"><div>kWh (simulado)</div><b id="kwhBox">0.000</b></div>
+          </div>
+          <p class="included">Estados e economia são simulados para apresentação.</p>
+          <button class="btn" id="reset">Resetar dados</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== IMPACTO ====== -->
+  <section id="impacto">
+    <div class="container">
+      <h2 class="title">Impacto Ambiental</h2>
+      <p class="lead">Cada kWh economizado evita emissões — e reduz custos. Com o EcoOffice, a sustentabilidade vira resultado.</p>
+      <div class="grid cols-3">
+        <div class="card"><h3>Economia Mensal</h3><p>Reduções de 10% a 35% no consumo, dependendo do perfil de uso.</p></div>
+        <div class="card"><h3>CO₂ Evitado</h3><p>Mostre no seu relatório ESG: menos kWh, menos emissões.</p></div>
+        <div class="card"><h3>Conforto & Produtividade</h3><p>Ambientes mais inteligentes, iluminação adequada e menos calor desperdiçado.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PLANOS ====== -->
+  <section id="planos">
+    <div class="container">
+      <h2 class="title">Planos</h2>
+      <p class="lead">Do laboratório à empresa — escolha como começar.</p>
+      <div class="plans">
+        <div class="card"><h3>Starter</h3><div class="price">R$ 0</div><div class="included">Demo local + documentação</div><a href="#contato" class="btn" style="margin-top:12px">Quero testar</a></div>
+        <div class="card"><h3>Pro</h3><div class="price">Sob consulta</div><div class="included">Instalação 6 relés • Painel • Alertas • Relatórios</div><a href="#contato" class="btn" style="margin-top:12px">Solicitar proposta</a></div>
+        <div class="card"><h3>Enterprise</h3><div class="price">Sob consulta</div><div class="included">Múltiplos andares • Integrações • Suporte dedicado</div><a href="#contato" class="btn" style="margin-top:12px">Falar com vendas</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== FAQ ====== -->
+  <section id="faq">
+    <div class="container">
+      <h2 class="title">Perguntas Frequentes</h2>
+      <details><summary>Funciona sem internet?</summary><p>O controle local continua operando. A nuvem é opcional para acesso remoto e relatórios.</p></details>
+      <details><summary>É compatível com diferentes tipos de carga?</summary><p>Sim — lâmpadas LED, incandescentes e cargas como ar-condicionado, respeitando os limites dos relés.</p></details>
+      <details><summary>Preciso de obras?</summary><p>Instalação limpa e modular, feita no quadro ou próximo às cargas principais.</p></details>
+    </div>
+  </section>
+
+  <!-- ====== CONTATO ====== -->
+  <section id="contato">
+    <div class="container">
+      <h2 class="title">Vamos economizar energia juntos?</h2>
+      <p class="lead">Conte sobre seu espaço e receba uma estimativa de economia.</p>
+      <form action="mailto:contato@ecooffice.com" method="post" enctype="text/plain" class="grid" style="grid-template-columns:1fr 1fr; gap:12px">
+        <input required name="nome" placeholder="Seu nome" style="padding:14px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--text)">
+        <input required type="email" name="email" placeholder="Seu e-mail" style="padding:14px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--text)">
+        <input name="empresa" placeholder="Empresa" style="padding:14px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--text)">
+        <input name="tamanho" placeholder="Tamanho do espaço (m²)" style="padding:14px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--text)">
+        <textarea name="mensagem" placeholder="Como podemos ajudar?" rows="4" style="grid-column:1/-1; padding:14px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--text)"></textarea>
+        <button class="btn" type="submit">Enviar</button>
+        <a class="btn ghost" href="#" onclick="window.print();return false;">Baixar PDF</a>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex; justify-content:center; align-items:center; gap:18px; flex-wrap:wrap; text-align:center">
+      <div style="font-size:0.95rem; opacity:.9">© 2025 EcoOffice — Tecnologia para um futuro melhor</div>
+      <div style="font-size:0.95rem; opacity:.9">
+        📧 <a href="mailto:ecoofficesgs@gmail.com" style="text-decoration:none; color:var(--accent-2); font-weight:600">ecoofficesgs@gmail.com</a>
+        &nbsp;•&nbsp;
+        💬 <a href="https://wa.me/5554992324035" target="_blank" style="text-decoration:none; color:var(--accent-2); font-weight:600">WhatsApp: (54) 99232-4035</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ====== Tema claro/escuro ======
+    const modeBtn = document.getElementById('mode');
+    const root = document.documentElement;
+    const setMode = (m)=>{ document.body.classList.toggle('dark', m==='dark'); localStorage.setItem('ecooffice_mode', m); modeBtn.textContent = m==='dark' ? '☀️' : '🌙'; }
+    setMode(localStorage.getItem('ecooffice_mode')||'light');
+    modeBtn.addEventListener('click', ()=> setMode(document.body.classList.contains('dark')? 'light':'dark'));
+
+    // ====== KPI contadores animados ======
+    const ease=(t)=>1-Math.pow(1-t,3);
+    function animateValue(el, to, duration=1400){
+      const start=performance.now(); const from=Number(el.textContent)||0;
+      function frame(now){ const p=Math.min(1,(now-start)/duration); el.textContent = Math.round(from + (to-from)*ease(p)); if(p<1) requestAnimationFrame(frame); }
+      requestAnimationFrame(frame);
+    }
+
+    // ====== Demo do gráfico (canvas) ======
+    const canvas=document.getElementById('chart');
+    const ctx=canvas.getContext('2d');
+    const legend=document.getElementById('legend');
+    const DPR = Math.max(1, window.devicePixelRatio||1);
+    function resize(){
+      const rect=canvas.getBoundingClientRect();
+      canvas.width=rect.width*DPR; canvas.height=280*DPR; ctx.scale(DPR,DPR);
+    }
+    resize();
+    addEventListener('resize', resize);
+
+    const relays=[
+      {name:'Relé 1 (LED)', on:true, base:12},
+      {name:'Relé 2 (Incandesc.)', on:false, base:55},
+      {name:'Relé 3 (Ar-cond.)', on:false, base:350}
+    ];
+
+    // gera cores acessíveis sem biblioteca
+    function color(i){ const hues=[140, 95, 210]; return `hsl(${hues[i%hues.length]} 60% 38%)`; }
+
+    const maxPoints=120; // ~2 min
+    const series=relays.map(()=>[]);
+    let totalSeries=[]; let kwhTotal=0; let lastTs=Date.now();
+
+    function sample(){
+      const now=Date.now();
+      const dt=(now-lastTs)/3600000; // horas
+      lastTs=now;
+      let total=0;
+      relays.forEach((r,i)=>{
+        const noise=(Math.random()*2-1)* (r.base*0.03);
+        const w=Math.max(0, (r.on? r.base:0) + noise);
+        total+=w; series[i].push(w); if(series[i].length>maxPoints) series[i].shift();
+      });
+      totalSeries.push(total); if(totalSeries.length>maxPoints) totalSeries.shift();
+      kwhTotal += (total*dt)/1000; // W*h -> kWh
+      document.getElementById('w').textContent = Math.round(total);
+      document.getElementById('kwhBox').textContent = kwhTotal.toFixed(3);
+      draw();
+    }
+
+    function yScale(val, max){ return 240 - (val/max)*220 }
+
+    function draw(){
+      const w=canvas.clientWidth, h=280; ctx.clearRect(0,0,w,h);
+      // grid
+      ctx.globalAlpha=.15; ctx.strokeStyle='currentColor';
+      for(let i=0;i<=5;i++){ ctx.beginPath(); ctx.moveTo(10, 20+i*44); ctx.lineTo(w-10, 20+i*44); ctx.stroke(); }
+      ctx.globalAlpha=1;
+      // max escala
+      const maxVal=Math.max(400, ...totalSeries, ...series.flat());
+      // linhas
+      series.forEach((s,si)=>{
+        ctx.beginPath(); ctx.lineWidth=2; ctx.strokeStyle=color(si);
+        s.forEach((v,idx)=>{ const x=14 + (idx/(maxPoints-1))*(w-28); const y=yScale(v,maxVal); if(idx===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+        ctx.stroke();
+      });
+      // total
+      ctx.beginPath(); ctx.lineWidth=3; ctx.setLineDash([6,6]); ctx.strokeStyle='hsl(155 70% 32%)';
+      totalSeries.forEach((v,idx)=>{ const x=14 + (idx/(maxPoints-1))*(w-28); const y=yScale(v,Math.max(...totalSeries,1)); if(idx===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+      ctx.stroke(); ctx.setLineDash([]);
+      // legenda
+      legend.innerHTML = relays.map((r,i)=>`<span style="display:inline-flex; align-items:center; gap:8px"><i style="width:12px;height:12px;border-radius:3px;background:${color(i)}"></i>${r.name}</span>`).join(' • ') +
+        ' • <span style="display:inline-flex; align-items:center; gap:8px"><i style="width:12px;height:12px;border-radius:3px;border:2px dashed hsl(155 70% 32%)"></i>Total</span>'
+    }
+
+    // iniciar
+    setInterval(sample, 1000);
+
+    // toggles
+    document.querySelectorAll('input[data-relay]').forEach(el=>{
+      el.addEventListener('change', (e)=>{ const i=Number(e.target.dataset.relay); relays[i].on = e.target.checked; });
+    });
+
+    document.getElementById('reset').addEventListener('click', ()=>{
+      series.forEach(s=>s.length=0); totalSeries.length=0; kwhTotal=0; draw();
+    });
+
+    // KPIs herói animados (números ilustrativos)
+    setTimeout(()=>{
+      animateValue(document.getElementById('kwh'), 1240);
+      animateValue(document.getElementById('co2'), 830);
+    }, 300);
+  </script>
+</body>
+</html>
